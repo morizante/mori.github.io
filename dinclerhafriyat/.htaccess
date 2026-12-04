@@ -1,0 +1,77 @@
+# ================================================================
+#  Dinçler Hafriyat - Apache ayarları (dinclerhafriyat.com)
+# ================================================================
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# 1) HTTPS'e zorla
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://dinclerhafriyat.com%{REQUEST_URI} [L,R=301]
+
+# 2) www olmadan tek adres
+RewriteCond %{HTTP_HOST} ^www\.dinclerhafriyat\.com$ [NC]
+RewriteRule ^ https://dinclerhafriyat.com%{REQUEST_URI} [L,R=301]
+
+# 3) Dahili klasörleri dışarıya kapat
+RewriteRule ^(inc|content|_talepler)(/|$) - [F,L]
+RewriteRule (^|/)\. - [F,L]
+
+# 4) Site haritası
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# 5) Var olmayan her adresi ön denetleyiciye gönder
+#    (sonda / yoksa 301 ile / eklenmesini index.php yapar)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+ErrorDocument 404 /index.php
+
+# ---- Sıkıştırma (gzip / brotli) ----
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css application/javascript image/svg+xml application/xml text/plain application/ld+json
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/xml text/xml text/plain application/json application/ld+json image/x-icon
+</IfModule>
+
+# ---- Tarayıcı önbelleği ----
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType application/xml "access plus 1 hour"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|svg|webp|png|jpe?g|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+# ---- Hassas dosyalar ----
+<FilesMatch "\.(md|log|ini|sh|sql|bak|py)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_mime.c>
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+</IfModule>

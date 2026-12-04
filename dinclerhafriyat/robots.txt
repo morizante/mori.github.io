@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /inc/
+Disallow: /content/
+Disallow: /_talepler/
+Disallow: /teklif.php
+Disallow: /*?hata=
+
+Sitemap: https://dinclerhafriyat.com/sitemap.xml
